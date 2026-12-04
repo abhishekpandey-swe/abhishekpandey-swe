@@ -1,28 +1,60 @@
+
+<!-- ==========================================
+     SOLAR SYSTEM — ABHISHEKPANDEY-SWE
+     ========================================== -->
+
+<!-- SOLAR SYSTEM -->
+
 <div align="center">
-  <img src="./solar-orbits.svg" width="100%" alt="Solar system with programming languages as planets and featured repositories as moons" />
+  <img src="https://raw.githubusercontent.com/abhishekpandey-swe/abhishekpandey-swe/main/solar-orbits%5B1%5D.svg" width="100%" alt="Solar System"/>
 </div>
 
-*I am the sun; my languages are the planets and my projects their moons.*
+<sub>I am the sun; my languages are the planets and my projects their moons.</sub>
 
-<img src="./solar-about.svg" width="100%" alt="Abhishek Pandey. Backend engineering, distributed systems, AI/ML and DSA. B.Tech CSE at RGPV, class of 2027." />
+<br/><br/>
+
+<!-- THE SUN -->
+
+<img src="https://raw.githubusercontent.com/abhishekpandey-swe/abhishekpandey-swe/main/solar-about%5B1%5D.svg" width="100%" alt="Developer Profile"/>
+
+<!-- MOONS -->
 
 <div align="center">
-  <a href="https://github.com/abhishekpandey-swe/ipl-intelligence"><img src="./solar-card-1.svg" width="49%" alt="IPL Intelligence" /></a>
-  <a href="https://github.com/abhishekpandey-swe/portfolio"><img src="./solar-card-2.svg" width="49%" alt="React and Vite portfolio" /></a>
-  <br />
-  <a href="https://github.com/abhishekpandey-swe/leetcode-python"><img src="./solar-card-3.svg" width="49%" alt="Data structures and algorithms practice in Python" /></a>
-  <a href="https://github.com/abhishekpandey-swe/top-1-percent-swe"><img src="./solar-card-4.svg" width="49%" alt="Software engineering learning journey" /></a>
+  <a href="https://github.com/abhishekpandey-swe/ipl-intelligence">
+    <img src="https://raw.githubusercontent.com/abhishekpandey-swe/abhishekpandey-swe/main/solar-card-1%5B1%5D.svg" width="49%" alt="IPL Intelligence"/>
+  </a>
+  <a href="https://github.com/abhishekpandey-swe/portfolio">
+    <img src="https://raw.githubusercontent.com/abhishekpandey-swe/abhishekpandey-swe/main/solar-card-2%5B1%5D.svg" width="49%" alt="Portfolio"/>
+  </a>
 </div>
 
-<img src="./solar-stack.svg" width="100%" alt="Planets showing the original language distribution snapshot for Python, JavaScript and CSS" />
+<div align="center">
+  <a href="https://github.com/abhishekpandey-swe/leetcode-python">
+    <img src="https://raw.githubusercontent.com/abhishekpandey-swe/abhishekpandey-swe/main/solar-card-3%5B1%5D.svg" width="49%" alt="LeetCode Python"/>
+  </a>
+  <a href="https://github.com/abhishekpandey-swe/top-1-percent-swe">
+    <img src="https://raw.githubusercontent.com/abhishekpandey-swe/abhishekpandey-swe/main/solar-card-4%5B1%5D.svg" width="49%" alt="Top 1 Percent SWE"/>
+  </a>
+</div>
 
-<img src="./solar-log.svg" width="100%" alt="Orbit log showing the original 26-week contribution snapshot" />
+<!-- PLANETS -->
 
-<p>
-  <a href="https://github.com/abhishekpandey-swe">GitHub</a> ·
-  <a href="https://www.linkedin.com/in/abhishek-pandey-8989373b5">LinkedIn</a> ·
-  <a href="https://leetcode.com/u/abhiit_06">LeetCode</a> ·
-  <a href="mailto:abhishekcs.it06@gmail.com">Email</a>
-</p>
+<img src="https://raw.githubusercontent.com/abhishekpandey-swe/abhishekpandey-swe/main/solar-stack%5B1%5D.svg" width="100%" alt="Programming Languages"/>
 
-<sub>Solar System · planets = languages · moons = repos · comets = recent pushes · original orbit artwork by <a href="https://www.gitskins.com/">GitSkins</a></sub>
+<!-- ORBIT LOG -->
+
+<img src="https://raw.githubusercontent.com/abhishekpandey-swe/abhishekpandey-swe/main/solar-log%5B1%5D.svg" width="100%" alt="Contribution Activity"/>
+
+<!-- COMMUNICATION LINKS -->
+
+[GitHub](https://github.com/abhishekpandey-swe)
+&nbsp;·&nbsp;
+[LinkedIn](https://www.linkedin.com/in/abhishek-pandey-8989373b5)
+&nbsp;·&nbsp;
+[LeetCode](https://leetcode.com/u/abhiit_06)
+&nbsp;·&nbsp;
+[Email](mailto:abhishekcs.it06@gmail.com)
+
+<!-- FOOTER -->
+
+<sub>Solar System · planets are languages, moons are repos, comets are recent pushes · original artwork by <a href="https://www.gitskins.com/">GitSkins</a></sub>
