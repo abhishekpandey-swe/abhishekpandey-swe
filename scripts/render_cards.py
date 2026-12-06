@@ -906,17 +906,21 @@ def activity():
     )
 
    
+   
+    # ==========================================
+    # ANALYTICS FUSION V3 — ACTIVITY DASHBOARD
+    # ==========================================
+
     total, current, longest = stats(days)
 
-    # Activity card color palette.
-    background = "#f3f3f1"
-    black = "#111111"
+    platinum = "#f3f3f1"
+    ink = "#111111"
     accent = "#2f55ff"
     muted = "#6e6e73"
     silver = "#c9c9c4"
     divider = "#dcdcd7"
 
-    # Calculate monthly contribution statistics.
+    # Calculate statistics from contribution data.
     monthly = Counter()
 
     for row in days:
@@ -925,23 +929,46 @@ def activity():
     largest = max(monthly.values(), default=0)
     peak_month = max(monthly, key=monthly.get, default=None)
 
-    active_days = sum(row["count"] > 0 for row in days)
+    active_days = sum(
+        row["count"] > 0 for row in days
+    )
+
     busiest_day = max(
         (row["count"] for row in days),
         default=0,
     )
 
-    # SVG animation engine.
     animation = """
     <style>
+
+        /* =================================
+           PRECISION ROLLING COUNTER
+           ================================= */
+
+        @keyframes odometer {
+            from {
+                transform: translateY(0);
+            }
+
+            to {
+                transform: translateY(-360px);
+            }
+        }
+
+
+        /* =================================
+           CINEMATIC TEXT REVEAL
+           ================================= */
+
         @keyframes rise {
             from {
                 opacity: 0;
                 transform: translateY(16px);
             }
+
             to {
                 opacity: 1;
-                transform: none;
+                transform: translateY(0);
             }
         }
 
@@ -950,182 +977,708 @@ def activity():
             to { opacity: 1; }
         }
 
-        @keyframes grow {
-            from { transform: scaleY(0); }
-            to { transform: scaleY(1); }
+
+        /* =================================
+           LIQUID BAR GROWTH
+           ================================= */
+
+        @keyframes liquid {
+            0% {
+                transform: scaleY(0);
+            }
+
+            60% {
+                transform: scaleY(1.06);
+            }
+
+            80% {
+                transform: scaleY(.98);
+            }
+
+            100% {
+                transform: scaleY(1);
+            }
         }
 
-        @keyframes pop {
+
+        /* =================================
+           ENERGY FLOW
+           ================================= */
+
+        @keyframes energy-flow {
             0% {
                 opacity: 0;
-                transform: scale(.3);
+                transform: translateY(0);
             }
-            70% {
-                opacity: 1;
-                transform: scale(1.15);
+
+            5% {
+                opacity: .85;
             }
-            100% {
-                opacity: 1;
-                transform: none;
+
+            20% {
+                opacity: .7;
+                transform: translateY(-175px);
             }
+
+            24%, 100% {
+                opacity: 0;
+                transform: translateY(-175px);
+            }
+        }
+
+
+        /* =================================
+           PEAK RESONANCE
+           ================================= */
+
+        @keyframes peak-resonance {
+            0% {
+                opacity: 0;
+                transform: scale(1);
+            }
+
+            6% {
+                opacity: .55;
+            }
+
+            25%, 100% {
+                opacity: 0;
+                transform: scale(1.12);
+            }
+        }
+
+        @keyframes peak-value {
+            0%, 100%, 26% {
+                transform: scale(1);
+            }
+
+            12% {
+                transform: scale(1.12);
+            }
+        }
+
+
+        /* =================================
+           DIVIDER EXPANSION
+           ================================= */
+
+        @keyframes expand-line {
+            from {
+                transform: scaleX(0);
+            }
+
+            to {
+                transform: scaleX(1);
+            }
+        }
+
+
+        /* =================================
+           SILVER SWEEP
+           ================================= */
+
+        @keyframes silver-sweep {
+            0% {
+                transform:
+                    translateX(-250px)
+                    skewX(-16deg);
+            }
+
+            20%, 100% {
+                transform:
+                    translateX(1100px)
+                    skewX(-16deg);
+            }
+        }
+
+
+        /* =================================
+           ANIMATION CLASSES
+           ================================= */
+
+        .roller {
+            animation:
+                odometer 1.4s
+                cubic-bezier(.12,.75,.12,1)
+                both;
         }
 
         .rise {
-            animation: rise .8s
-                cubic-bezier(.2,.7,.2,1) both;
+            animation:
+                rise .85s
+                cubic-bezier(.2,.7,.2,1)
+                both;
         }
 
         .fade {
-            animation: fade .9s ease-out both;
+            animation:
+                fade .8s ease both;
         }
 
-        .grow {
+        .bar {
             transform-box: fill-box;
-            transform-origin: bottom;
-            animation: grow .8s
-                cubic-bezier(.2,.7,.2,1) both;
+            transform-origin: center bottom;
+
+            animation:
+                liquid 1.05s
+                cubic-bezier(.2,.7,.2,1)
+                both;
         }
 
-        .pop {
+        .energy {
+            opacity: 0;
+
+            animation:
+                energy-flow 12s
+                ease-in-out infinite;
+        }
+
+        .peak-ring {
+            opacity: 0;
+
             transform-box: fill-box;
             transform-origin: center;
-            animation: pop .4s ease-out both;
+
+            animation:
+                peak-resonance 12s
+                ease-out 5.5s infinite;
         }
 
+        .peak-value {
+            transform-box: fill-box;
+            transform-origin: center;
+
+            animation:
+                peak-value 12s
+                ease-in-out 5.5s infinite;
+        }
+
+        .line {
+            transform-box: fill-box;
+            transform-origin: left center;
+
+            animation:
+                expand-line .9s
+                ease both;
+        }
+
+        .sheen {
+            animation:
+                silver-sweep 12s
+                ease-in-out 8s
+                infinite both;
+        }
+
+
+        /* =================================
+           ACCESSIBILITY
+           ================================= */
+
         @media (prefers-reduced-motion: reduce) {
-            .rise, .fade, .grow, .pop {
+
+            .rise,
+            .fade,
+            .bar,
+            .line,
+            .peak-value {
                 animation: none !important;
                 opacity: 1 !important;
                 transform: none !important;
             }
+
+            .roller {
+                animation: none !important;
+                transform: translateY(-360px)
+                    !important;
+            }
+
+            .energy,
+            .peak-ring,
+            .sheen {
+                display: none !important;
+            }
         }
+
     </style>
     """
 
-    body = animation
+    # ==========================================
+    # DYNAMIC COUNTER GEOMETRY
+    # ==========================================
 
-    # Dashboard heading.
-    body += txt(
-        40, 58,
-        "THE LAST 365 DAYS ON GITHUB",
-        12, muted, MONO,
-        'class="fade" letter-spacing="1"',
+    total_text = f"{total:,}"
+
+    # Adapt digit size to larger contribution totals.
+    digit_size = min(
+        49,
+        245 / max(len(total_text), 1),
     )
 
-    body += (
-        f'<text x="38" y="114" '
-        f'font-family="{SERIF}" '
-        f'font-size="49" fill="{black}" '
-        f'class="rise">'
-        f'{total:,} '
-        f'<tspan font-style="italic">'
-        f'contributions</tspan></text>'
+    digit_width = digit_size * .62
+
+    counter_width = (
+        len(total_text) * digit_width
     )
 
-    # Animated monthly contribution bars.
-    slot = 570 / max(1, len(monthly))
-    bar_width = slot - 10
+    counter_x = 38
 
-    for i, (month, count) in enumerate(monthly.items()):
-        x = 40 + i * slot
-        height = 140 * count / max(1, largest)
-        delay = 0.25 + i * 0.07
+    title_x = (
+        counter_x + counter_width + 15
+    )
 
-        if month == peak_month and largest > 0:
-            color = accent
+    title_size = min(
+        49,
+        49 * max(1, 610 - title_x) / 290,
+    )
 
-        elif month == last.strftime("%Y-%m"):
-            color = silver
+    # ==========================================
+    # SVG DEFINITIONS
+    # ==========================================
 
-        else:
-            color = black
+    definitions = f"""
+    <defs>
 
-        month_date = date.fromisoformat(month + "-01")
-        month_name = month_date.strftime("%b")
+        <clipPath id="activity-card">
+            <rect
+                width="880"
+                height="349"
+                rx="14"
+            />
+        </clipPath>
 
-        body += (
-            f'<rect class="grow" '
-            f'style="animation-delay:{delay:.2f}s" '
+        <clipPath id="counter-window">
+            <rect
+                x="{counter_x - 3}"
+                y="69"
+                width="{counter_width + 6}"
+                height="53"
+            />
+        </clipPath>
+
+        <linearGradient
+            id="bar-energy"
+            x1="0%"
+            y1="100%"
+            x2="0%"
+            y2="0%">
+
+            <stop
+                offset="0%"
+                stop-color="#6380ff"
+                stop-opacity="0"
+            />
+
+            <stop
+                offset="60%"
+                stop-color="#6380ff"
+                stop-opacity=".85"
+            />
+
+            <stop
+                offset="100%"
+                stop-color="#ffffff"
+                stop-opacity=".7"
+            />
+
+        </linearGradient>
+
+        <linearGradient
+            id="activity-sheen"
+            x1="0%"
+            y1="0%"
+            x2="100%"
+            y2="0%">
+
+            <stop
+                offset="0%"
+                stop-color="#b8c5e8"
+                stop-opacity="0"
+            />
+
+            <stop
+                offset="50%"
+                stop-color="#b8c5e8"
+                stop-opacity=".22"
+            />
+
+            <stop
+                offset="100%"
+                stop-color="#b8c5e8"
+                stop-opacity="0"
+            />
+
+        </linearGradient>
+
+    </defs>
+    """
+
+    # ==========================================
+    # GENERATE MONTHLY CONTRIBUTION BARS
+    # ==========================================
+
+    bars = []
+    energy_effects = []
+    peak_effects = []
+    bar_clips = []
+
+    chart_x = 40
+    chart_width = 570
+    baseline = 292
+    chart_height = 140
+
+    slot = chart_width / max(len(monthly), 1)
+
+    bar_width = max(
+        5,
+        slot - 10,
+    )
+
+    month_items = list(monthly.items())
+
+    for index, (month, count) in enumerate(month_items):
+
+        x = chart_x + index * slot
+
+        height = (
+            chart_height * count / max(largest, 1)
+        )
+
+        y = baseline - height
+
+        is_peak = (
+            month == peak_month and count > 0
+        )
+
+        is_latest = (
+            index == len(month_items) - 1
+        )
+
+        color = (
+            accent if is_peak
+            else silver if is_latest
+            else ink
+        )
+
+        delay = .35 + index * .075
+
+        # Clip energy movement to each bar.
+        bar_clips.append(
+            f'<clipPath id="activity-bar-{index}">'
+            f'<rect x="{x:.2f}" '
+            f'y="{y:.2f}" '
+            f'width="{bar_width:.2f}" '
+            f'height="{height:.2f}" rx="4"/>'
+            f'</clipPath>'
+        )
+
+        # Animated monthly bar.
+        bars.append(
+            f'<rect class="bar" '
             f'x="{x:.2f}" '
-            f'y="{292 - height:.2f}" '
+            f'y="{y:.2f}" '
             f'width="{bar_width:.2f}" '
             f'height="{height:.2f}" '
-            f'rx="4" fill="{color}">'
-            f'<title>{month_date:%b %Y}: '
-            f'{count:,} contributions</title>'
+            f'rx="4" fill="{color}" '
+            f'style="animation-delay:{delay:.3f}s">'
+            f'<title>{month}: '
+            f'{count} contributions</title>'
             f'</rect>'
         )
 
-        body += txt(
-            x + bar_width / 2,
-            314,
-            month_name,
-            11, muted, MONO,
-            f'class="fade" text-anchor="middle" '
-            f'style="animation-delay:{delay:.2f}s"',
+        month_name = date.fromisoformat(
+            month + "-01"
+        ).strftime("%b")
+
+        # Animated month labels.
+        bars.append(
+            txt(
+                x + bar_width / 2,
+                314,
+                month_name,
+                11,
+                muted,
+                MONO,
+                'text-anchor="middle" '
+                'class="rise" '
+                f'style="animation-delay:'
+                f'{delay + .15:.3f}s"',
+            )
         )
 
-        # Highlight the most productive month.
-        if month == peak_month and largest > 0:
-            body += txt(
-                x + bar_width / 2,
-                282 - height,
-                f"{count:,}",
-                11, accent, MONO,
-                'class="pop" text-anchor="middle" '
-                'style="animation-delay:1.6s"',
+        # Blue energy only on meaningful bars.
+        if count > 0 and height >= 24:
+
+            energy_delay = (
+                3.2 + index * .15
             )
 
-    # Right-side contribution metrics.
+            energy_effects.append(
+                f'<g clip-path="url('
+                f'#activity-bar-{index})">'
+                f'<rect class="energy" '
+                f'x="{x:.2f}" '
+                f'y="{baseline}" '
+                f'width="{bar_width:.2f}" '
+                f'height="30" '
+                f'fill="url(#bar-energy)" '
+                f'style="animation-delay:'
+                f'{energy_delay:.3f}s" '
+                f'pointer-events="none"/>'
+                f'</g>'
+            )
+
+        # Peak month highlight.
+        if is_peak:
+
+            peak_effects.append(
+                f'<rect class="peak-ring" '
+                f'x="{x - 2:.2f}" '
+                f'y="{y - 2:.2f}" '
+                f'width="{bar_width + 4:.2f}" '
+                f'height="{height + 4:.2f}" '
+                f'rx="6" fill="none" '
+                f'stroke="{accent}" '
+                f'stroke-width="1.3" '
+                f'pointer-events="none"/>'
+            )
+
+            peak_effects.append(
+                '<g class="rise" '
+                'style="animation-delay:1.6s">'
+                + txt(
+                    x + bar_width / 2,
+                    y - 10,
+                    f"{count:,}",
+                    11,
+                    accent,
+                    MONO,
+                    'text-anchor="middle" '
+                    'class="peak-value"',
+                )
+                + "</g>"
+            )
+
+    definitions += (
+        "<defs>"
+        + "".join(bar_clips)
+        + "</defs>"
+    )
+
+    # ==========================================
+    # BUILD DASHBOARD
+    # ==========================================
+
+    body = animation + definitions
+
+    body += '<g clip-path="url(#activity-card)">'
+
+    # Platinum background.
+    body += rect(
+        0, 0, 880, 349,
+        platinum,
+        14,
+    )
+
+    # Dashboard heading.
+    body += txt(
+        40,
+        58,
+        f"THE LAST {len(days)} DAYS ON GITHUB",
+        12,
+        muted,
+        MONO,
+        'class="rise" letter-spacing="1"',
+    )
+
+    # ==========================================
+    # PRECISION ROLLING COUNTER
+    # ==========================================
+
+    body += (
+        '<g clip-path="url(#counter-window)">'
+    )
+
+    for index, character in enumerate(total_text):
+
+        x = (
+            counter_x + index * digit_width
+        )
+
+        # Keep thousands separators static.
+        if not character.isdigit():
+
+            body += txt(
+                x,
+                114,
+                character,
+                digit_size,
+                ink,
+                SERIF,
+                'class="fade" '
+                'style="animation-delay:.6s"',
+            )
+
+            continue
+
+        digit = int(character)
+
+        # Five intermediate digits followed
+        # by the actual contribution digit.
+        sequence = [
+            0,
+            (digit + 2) % 10,
+            (digit + 4) % 10,
+            (digit + 6) % 10,
+            (digit + 8) % 10,
+            digit,
+        ]
+
+        duration = (
+            1.4 + min(index, 5) * .18
+        )
+
+        delay = index * .07
+
+        # Fixed parent clipping, animated inner digits.
+        body += (
+            f'<g transform="translate({x:.2f},0)">'
+            f'<g class="roller" '
+            f'style="animation-duration:'
+            f'{duration:.3f}s;'
+            f'animation-delay:{delay:.3f}s">'
+        )
+
+        for position, number in enumerate(sequence):
+
+            body += txt(
+                0,
+                114 + position * 72,
+                number,
+                digit_size,
+                ink,
+                SERIF,
+            )
+
+        body += "</g></g>"
+
+    body += "</g>"
+
+    # Contributions title.
+    body += txt(
+        title_x,
+        114,
+        "contributions",
+        title_size,
+        ink,
+        SERIF,
+        'font-style="italic" '
+        'class="rise" '
+        'style="animation-delay:.3s"',
+    )
+
+    # ==========================================
+    # MONTHLY CONTRIBUTION CHART
+    # ==========================================
+
+    body += "".join(bars)
+
+    body += "".join(energy_effects)
+
+    body += "".join(peak_effects)
+
+    # ==========================================
+    # RIGHT-SIDE STATISTICS
+    # ==========================================
+
     metrics = [
         (
-            104,
             f"{current} days",
             f"current streak · longest {longest}",
+            104,
         ),
         (
-            196,
             f"{active_days} / {len(days)}",
             "active contribution days",
+            196,
         ),
         (
-            288,
             f"{busiest_day:,}",
             "on the busiest day",
+            288,
         ),
     ]
 
-    for i, (y, value, description) in enumerate(metrics):
-        delay = 0.45 + i * 0.15
+    for index, (value, description, y) in enumerate(metrics):
+
+        delay = .55 + index * .22
 
         body += (
-            f'<g class="rise" '
-            f'style="animation-delay:{delay:.2f}s">'
+            '<g class="rise" '
+            f'style="animation-delay:{delay:.3f}s">'
         )
 
         body += txt(
-            650, y,
+            650,
+            y,
             value,
-            36, black, SERIF,
+            36,
+            ink,
+            SERIF,
         )
 
         body += txt(
-            650, y + 24,
+            650,
+            y + 24,
             description,
-            12, muted, SANS,
+            12,
+            muted,
+            SANS,
         )
 
         body += "</g>"
 
-    # Subtle horizontal dividers.
-    body += rect(650, 148, 190, 1, divider)
-    body += rect(650, 240, 190, 1, divider)
+    # Animated horizontal dividers.
+    for index, y in enumerate([148, 240]):
 
+        delay = .8 + index * .3
+
+        body += (
+            f'<rect class="line" '
+            f'x="650" y="{y}" '
+            f'width="190" height="1" '
+            f'fill="{divider}" '
+            f'style="animation-delay:{delay:.3f}s"/>'
+        )
+
+    # Footer.
     body += txt(
-        40, 332,
+        40,
+        332,
         "Rolling window · edge months may be partial",
-        10, muted, SANS,
+        10,
+        muted,
+        SANS,
+        'class="fade" '
+        'style="animation-delay:1.3s"',
     )
+
+    # ==========================================
+    # PERIODIC SILVER SWEEP
+    # ==========================================
+
+    body += (
+        '<rect class="sheen" '
+        'x="0" y="-40" '
+        'width="110" height="440" '
+        'fill="url(#activity-sheen)" '
+        'pointer-events="none"/>'
+    )
+
+    body += "</g>"
+
+    # ==========================================
+    # EXPORT SELF-CONTAINED SVG
+    # ==========================================
 
     save(
         "activity",
@@ -1135,8 +1688,9 @@ def activity():
         f"current streak {current} days, "
         f"longest streak {longest} days",
         body,
-        background=background,
+        background="none",
     )
+
 
 
 
