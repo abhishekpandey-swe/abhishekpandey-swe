@@ -1,0 +1,45 @@
+name: Update editorial profile
+
+"on":
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/update-profile.yml"
+      - "scripts/fetch_contributions.py"
+      - "scripts/render_cards.py"
+      - "assets/portrait.txt"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: editorial-profile-refresh
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.repository == 'abhishekpandey-swe/abhishekpandey-swe' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Collect public contributions
+        run: python scripts/fetch_contributions.py
+      - name: Render SVG cards
+        run: python scripts/render_cards.py
+      - name: Publish changed cards and calendar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- data/contributions.json cards/*.svg
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m "Refresh editorial profile cards"
+          git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
