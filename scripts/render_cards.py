@@ -38,73 +38,294 @@ def save(name, w, h, title, body, background=IVORY):
 
 
 
-def hero():
-    """Render the editorial hero card with a high-resolution ASCII portrait."""
 
+def hero():
+    """Render the premium dark animated hero banner."""
+
+    background = "#ffffff"
+    foreground = "#181720"
+    accent = "#3155fc"
+
+    # Preserve the original high-resolution ASCII portrait.
     portrait = (
         (ROOT / "assets/portrait.txt")
         .read_text(encoding="utf-8")
         .splitlines()
     )
 
-    italic = 'font-style="italic"'
+    animation = """
+    <style>
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(22px);
+            }
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
 
+        @keyframes roll {
+            from {
+                opacity: 0;
+                transform: translateY(90px);
+            }
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @keyframes fade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes grow {
+            from { transform: scaleX(0); }
+            to { transform: scaleX(1); }
+        }
+
+        @keyframes sheen {
+            0% {
+                transform: translateX(-250px)
+                    skewX(-18deg);
+            }
+            25%, 100% {
+                transform: translateX(1050px)
+                    skewX(-18deg);
+            }
+        }
+
+        .rise {
+            animation: rise .8s
+                cubic-bezier(.2,.7,.2,1) both;
+        }
+
+        .roll {
+            animation: roll 1s
+                cubic-bezier(.15,.8,.2,1) both;
+        }
+
+        .fade {
+            animation: fade .9s ease both;
+        }
+
+        .grow {
+            transform-box: fill-box;
+            transform-origin: left;
+            animation: grow 1s ease both;
+        }
+
+        .sheen {
+            animation: sheen 7s
+                ease-in-out 2s infinite both;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .rise, .roll, .fade, .grow {
+                animation: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+            }
+
+            .sheen {
+                display: none;
+            }
+        }
+    </style>
+    """
+
+    definitions = f"""
+    <defs>
+        <clipPath id="hero-card">
+            <rect width="880"
+                  height="377"
+                  rx="14"/>
+        </clipPath>
+
+        <clipPath id="first-name">
+            <rect x="27" y="66"
+                  width="430" height="94"/>
+        </clipPath>
+
+        <clipPath id="last-name">
+            <rect x="27" y="159"
+                  width="430" height="91"/>
+        </clipPath>
+
+        <clipPath id="portrait-area">
+            <rect x="458" y="28"
+                  width="390" height="316"
+                  rx="8"/>
+        </clipPath>
+
+        <linearGradient id="hero-shine"
+                x1="0%" x2="100%">
+    <stop offset="0"
+          stop-color="#b8c5e8"
+          stop-opacity="0"/>
+
+    <stop offset=".5"
+          stop-color="#b8c5e8"
+          stop-opacity=".12"/>
+
+    <stop offset="1"
+          stop-color="#b8c5e8"
+          stop-opacity="0"/>
+</linearGradient>
+
+        <radialGradient id="portrait-halo">
+            <stop offset="0"
+                  stop-color="{accent}"
+                  stop-opacity=".10"/>
+
+            <stop offset="1"
+                  stop-color="{accent}"
+                  stop-opacity="0"/>
+        </radialGradient>
+    </defs>
+    """
+
+    # Preserve the original ASCII dimensions and typography.
     artwork = lines(
         465,
         37,
         portrait,
         3.2,
         size=3.5,
-        color=INK,
+        color=foreground,
         font=MONO,
         extra='xml:space="preserve" font-weight="bold"',
     )
 
-    body = (
-        rect(450, 24, 394, 322, IVORY, 5)
+    body = animation + definitions
 
-        + artwork
+    # Rounded dark banner.
+    body += '<g clip-path="url(#hero-card)">'
+    body += rect(0, 0, 880, 377, background, 14)
+    
 
-
-        + label(
-            36, 57,
-            "COMPUTER SCIENCE UNDERGRADUATE / 2027",
-            BLUE,
-        )
-
-        + txt(
-            34, 143,
-            "Abhishek",
-            85,
-            font=SERIF,
-        )
-
-        + txt(
-            36, 232,
-            "Pandey",
-            94,
-            BLUE,
-            SERIF,
-            italic,
-        )
-
-        + lines(
-            39, 274,
-            [
-                "I’m building backend systems and",
-                "exploring how they behave at scale.",
-            ],
-            24,
-            size=19,
-        )
-
-        + label(
-            39, 343,
-            "PORTFOLIO-ABHISHEKSWE.VERCEL.APP",
-            BLUE,
-        )
+    # Animated academic designation.
+    body += txt(
+        36,
+        57,
+        "COMPUTER SCIENCE UNDERGRADUATE / 2027",
+        12,
+        accent,
+        MONO,
+        'class="rise" letter-spacing="1.4"',
     )
 
+    # Rolling entrance for the first name.
+    body += '<g clip-path="url(#first-name)">'
+
+    body += txt(
+        34,
+        143,
+        "Abhishek",
+        85,
+        foreground,
+        SERIF,
+        'class="roll" style="animation-delay:.2s"',
+    )
+
+    body += "</g>"
+
+    # Delayed rolling entrance for the surname.
+    body += '<g clip-path="url(#last-name)">'
+
+    body += txt(
+        36,
+        232,
+        "Pandey",
+        94,
+        accent,
+        SERIF,
+        'class="roll" font-style="italic" '
+        'style="animation-delay:.4s"',
+    )
+
+    body += "</g>"
+
+    # Animated blue signature underline.
+    body += (
+        f'<rect class="grow" '
+        f'style="animation-delay:.7s" '
+        f'x="39" y="249" '
+        f'width="45" height="3" '
+        f'rx="1.5" fill="{accent}"/>'
+    )
+
+    # Sequential professional introduction.
+    body += txt(
+        39,
+        280,
+        "I’m building backend systems and",
+        19,
+        foreground,
+        SANS,
+        'class="rise" style="animation-delay:.8s"',
+    )
+
+    body += txt(
+        39,
+        304,
+        "exploring how they behave at scale.",
+        19,
+        foreground,
+        SANS,
+        'class="rise" style="animation-delay:.95s"',
+    )
+
+    # Animated portfolio address.
+    body += (
+        '<g class="rise" '
+        'style="animation-delay:1.15s">'
+    )
+
+    body += label(
+        39,
+        343,
+        "PORTFOLIO-ABHISHEKSWE.VERCEL.APP",
+        accent,
+    )
+
+    body += txt(
+        355,
+        343,
+        "↗",
+        15,
+        accent,
+        SANS,
+    )
+
+    body += "</g>"
+
+    # Smooth appearance of the real ASCII portrait.
+    body += '<g clip-path="url(#portrait-area)">'
+
+    body += (
+        '<g class="fade" '
+        'style="animation-delay:.55s">'
+        + artwork
+        + "</g>"
+    )
+
+    body += "</g>"
+
+    # Repeating diagonal glass-like shining effect.
+    body += (
+        '<rect class="sheen" '
+        'x="0" y="-60" '
+        'width="130" height="490" '
+        'fill="url(#hero-shine)"/>'
+    )
+
+    body += "</g>"
+
+    # Export the animated, self-contained SVG.
     save(
         "hero",
         880,
@@ -112,7 +333,9 @@ def hero():
         "Abhishek Pandey, computer science undergraduate, "
         "class of 2027. ASCII portrait.",
         body,
+        background="none",
     )
+
 
 
 def stats(days):
