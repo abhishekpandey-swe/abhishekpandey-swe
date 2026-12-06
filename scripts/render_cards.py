@@ -750,28 +750,383 @@ def pillars():
 
 
 
+
 def projects():
+    """Render dark editorial project cards with coordinated animations."""
+
+    background = "#16181d"
+    foreground = "#f4f4f5"
+    muted = "#a1a1aa"
+
+    animation = """
+    <style>
+        @keyframes enter {
+            0% {
+                opacity: 0;
+                transform: translateY(60px)
+                    scale(.85) rotate(-5deg);
+            }
+            65% {
+                opacity: 1;
+                transform: translateY(-5px)
+                    scale(1.02);
+            }
+            100% {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @keyframes slide {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @keyframes roll {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @keyframes grow {
+            from { transform: scaleX(0); }
+            to { transform: scaleX(1); }
+        }
+
+        @keyframes sheen {
+            0% {
+                transform: translateX(-200px)
+                    skewX(-20deg);
+            }
+            25%, 100% {
+                transform: translateX(450px)
+                    skewX(-20deg);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .35; }
+        }
+
+        .tile {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: enter 1.05s
+                cubic-bezier(.2,.8,.2,1) both;
+        }
+
+        .rise {
+            animation: rise .8s ease both;
+        }
+
+        .slide {
+            animation: slide .6s ease both;
+        }
+
+        .roll {
+            animation: roll .8s
+                cubic-bezier(.15,.8,.2,1) both;
+        }
+
+        .grow {
+            transform-box: fill-box;
+            transform-origin: left;
+            animation: grow .8s ease both;
+        }
+
+        .shine {
+            animation: sheen 5s
+                ease-in-out infinite both;
+        }
+
+        .pulse {
+            animation: pulse 2s
+                ease-in-out infinite;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .tile, .rise, .slide,
+            .roll, .grow, .pulse {
+                animation: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+            }
+
+            .shine {
+                display: none;
+            }
+        }
+    </style>
+    """
+
     entries = [
-        (BLUE, ["API Reliability &", "Observability Platform"],
-         ["Track API health, latency and errors.", "Correlate metrics and logs to", "investigate failures."],
-         ["FastAPI · PostgreSQL · Redis", "Prometheus · Grafana · Docker"]),
-        (RED, ["Event-Driven Data", "Intelligence Platform"],
-         ["Ingest and process Kafka events.", "Build real-time aggregates and", "make them available through an API."],
-         ["Python · Kafka · FastAPI", "PostgreSQL · SQL · Docker"]),
-        (AMBER, ["Distributed Job Execution", "& Workflow Engine"],
-         ["Schedule background jobs across", "workers with retries and failure", "recovery."],
-         ["Python · Celery · Redis", "FastAPI · PostgreSQL · Docker"]),
+        (
+            "#2f55ff",
+            [
+                "API Reliability &",
+                "Observability Platform",
+            ],
+            [
+                "Track API health, latency and errors.",
+                "Correlate metrics and logs to",
+                "investigate failures.",
+            ],
+            [
+                "FastAPI · PostgreSQL · Redis",
+                "Prometheus · Grafana · Docker",
+            ],
+        ),
+        (
+            "#ef3b2d",
+            [
+                "Event-Driven Data",
+                "Intelligence Platform",
+            ],
+            [
+                "Ingest and process Kafka events.",
+                "Build real-time aggregates and",
+                "make them available through an API.",
+            ],
+            [
+                "Python · Kafka · FastAPI",
+                "PostgreSQL · SQL · Docker",
+            ],
+        ),
+        (
+            "#ffc81a",
+            [
+                "Distributed Job Execution",
+                "& Workflow Engine",
+            ],
+            [
+                "Schedule background jobs across",
+                "workers with retries and failure",
+                "recovery.",
+            ],
+            [
+                "Python · Celery · Redis",
+                "FastAPI · PostgreSQL · Docker",
+            ],
+        ),
     ]
-    save("projects-heading", 880, 80, "What I’m coding",
-         txt(35, 56, "What I’m coding", 37, font=SERIF, extra='font-style="italic"'))
-    for i, (accent, title, body, stack) in enumerate(entries, 1):
-        content = (rect(20, 19, 252, 4, accent, 2)
-                   + label(20, 51, f"PROJECT {i:02d} / PLANNED")
-                   + lines(20, 88, title, 28, size=22, font=SERIF)
-                   + lines(20, 151, body, 20, size=15)
-                   + rect(20, 207, 252, 1, "#d8d2c5")
-                   + lines(20, 232, stack, 18, size=12, color=MUTED, font=MONO))
-        save(f"project-{i:02d}", 292, 271, f"{' '.join(title)}. Planned. {' '.join(body)}", content)
+
+    # Preserve the existing projects section heading.
+    save(
+        "projects-heading",
+        880,
+        80,
+        "What I’m coding",
+        txt(
+            35, 56,
+            "What I’m coding",
+            37,
+            font=SERIF,
+            extra='font-style="italic"',
+        ),
+    )
+
+    for index, entry in enumerate(entries, 1):
+
+        accent, title, description, stack = entry
+
+        # Coordinate the animations from left to right.
+        delay = (index - 1) * .25
+
+        body = animation
+
+        # Rounded clipping and soft shine gradient.
+        body += """
+        <defs>
+            <clipPath id="card">
+                <rect x="2" y="2"
+                      width="288" height="292"
+                      rx="14"/>
+            </clipPath>
+
+            <clipPath id="title-slot">
+                <rect x="16" y="67"
+                      width="260" height="76"/>
+            </clipPath>
+
+            <linearGradient id="sheen"
+                            x1="0%" x2="100%">
+                <stop offset="0"
+                      stop-color="#ffffff"
+                      stop-opacity="0"/>
+
+                <stop offset=".5"
+                      stop-color="#ffffff"
+                      stop-opacity=".65"/>
+
+                <stop offset="1"
+                      stop-color="#ffffff"
+                      stop-opacity="0"/>
+            </linearGradient>
+        </defs>
+        """
+
+        # Elastic card entrance.
+        body += (
+            f'<g class="tile" '
+            f'style="animation-delay:{delay:.2f}s">'
+        )
+
+        body += '<g clip-path="url(#card)">'
+
+        # Dark charcoal background.
+        body += rect(
+            2, 2, 288, 292,
+            background, 14,
+        )
+
+        # Animated colored accent line.
+        body += (
+            f'<rect class="grow" '
+            f'style="animation-delay:{delay + .25:.2f}s" '
+            f'x="20" y="21" '
+            f'width="252" height="4" '
+            f'rx="2" fill="{accent}"/>'
+        )
+
+        # Pulsing project status indicator.
+        body += (
+            f'<circle class="pulse" '
+            f'cx="24" cy="49" r="3" '
+            f'fill="{accent}"/>'
+        )
+
+        # Sliding project label.
+        body += txt(
+            35, 53,
+            f"PROJECT {index:02d} / PLANNED",
+            10,
+            muted,
+            MONO,
+            f'class="slide" letter-spacing="1" '
+            f'style="animation-delay:{delay + .35:.2f}s"',
+        )
+
+        # Rolling project title.
+        body += '<g clip-path="url(#title-slot)">'
+
+        for line_index, content in enumerate(title):
+
+            title_delay = (
+                delay + .45 + line_index * .10
+            )
+
+            italic = (
+                'font-style="italic"'
+                if line_index == 1
+                else ""
+            )
+
+            body += txt(
+                20,
+                91 + line_index * 29,
+                content,
+                22,
+                foreground,
+                SERIF,
+                f'class="roll" {italic} '
+                f'style="animation-delay:{title_delay:.2f}s"',
+            )
+
+        body += "</g>"
+
+        # Progressive description reveal.
+        for line_index, content in enumerate(description):
+
+            text_delay = (
+                delay + .70 + line_index * .08
+            )
+
+            body += txt(
+                20,
+                164 + line_index * 19,
+                content,
+                13.5,
+                foreground,
+                SANS,
+                f'class="rise" '
+                f'style="animation-delay:{text_delay:.2f}s"',
+            )
+
+        # Animated separator line.
+        body += (
+            f'<rect class="grow" '
+            f'style="animation-delay:{delay + 1:.2f}s" '
+            f'x="20" y="223" '
+            f'width="252" height="1" '
+            f'fill="{muted}" opacity=".35"/>'
+        )
+
+        # Staggered technology stack appearance.
+        for line_index, content in enumerate(stack):
+
+            stack_delay = (
+                delay + 1 + line_index * .10
+            )
+
+            body += txt(
+                20,
+                249 + line_index * 20,
+                content,
+                11.5,
+                muted,
+                MONO,
+                f'class="rise" '
+                f'style="animation-delay:{stack_delay:.2f}s"',
+            )
+
+        # Repeating diagonal glass-like shine.
+        body += (
+            f'<rect class="shine" '
+            f'style="animation-delay:{delay + 1.40:.2f}s" '
+            f'x="0" y="-30" '
+            f'width="85" height="360" '
+            f'fill="url(#sheen)" '
+            f'transform="translate(-200 0)" '
+            f'opacity=".28"/>'
+        )
+
+        body += "</g>"
+        body += "</g>"
+
+        # Export a self-contained animated SVG.
+        save(
+            f"project-{index:02d}",
+            292,
+            300,
+            f"{' '.join(title)}. Planned. "
+            f"{' '.join(description)}",
+            body,
+            background="none",
+        )
+
 
 
 if __name__ == "__main__":

@@ -1,5 +1,155 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="292" height="271" viewBox="0 0 292 271" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" width="292" height="300" viewBox="0 0 292 300" role="img" aria-labelledby="title">
 <title id="title">API Reliability &amp; Observability Platform. Planned. Track API health, latency and errors. Correlate metrics and logs to investigate failures.</title>
-<rect x="0" y="0" width="292" height="268" rx="8" fill="#ffffff"/>
-<rect x="20" y="19" width="252" height="4" rx="2" fill="#3155fc"/><text x="20" y="51" font-size="12" fill="#59555e" font-family="Consolas,monospace" letter-spacing="1.4">PROJECT 01 / PLANNED</text><text x="20" y="88" font-size="22" fill="#181720" font-family="Georgia,serif" >API Reliability &amp;</text><text x="20" y="116" font-size="22" fill="#181720" font-family="Georgia,serif" >Observability Platform</text><text x="20" y="151" font-size="15" fill="#181720" font-family="Arial,sans-serif" >Track API health, latency and errors.</text><text x="20" y="171" font-size="15" fill="#181720" font-family="Arial,sans-serif" >Correlate metrics and logs to</text><text x="20" y="191" font-size="15" fill="#181720" font-family="Arial,sans-serif" >investigate failures.</text><rect x="20" y="207" width="252" height="1" rx="0" fill="#d8d2c5"/><text x="20" y="232" font-size="12" fill="#59555e" font-family="Consolas,monospace" >FastAPI · PostgreSQL · Redis</text><text x="20" y="250" font-size="12" fill="#59555e" font-family="Consolas,monospace" >Prometheus · Grafana · Docker</text>
+<rect x="0" y="0" width="292" height="297" rx="8" fill="none"/>
+
+    <style>
+        @keyframes enter {
+            0% {
+                opacity: 0;
+                transform: translateY(60px)
+                    scale(.85) rotate(-5deg);
+            }
+            65% {
+                opacity: 1;
+                transform: translateY(-5px)
+                    scale(1.02);
+            }
+            100% {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @keyframes slide {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @keyframes roll {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @keyframes grow {
+            from { transform: scaleX(0); }
+            to { transform: scaleX(1); }
+        }
+
+        @keyframes sheen {
+            0% {
+                transform: translateX(-200px)
+                    skewX(-20deg);
+            }
+            25%, 100% {
+                transform: translateX(450px)
+                    skewX(-20deg);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .35; }
+        }
+
+        .tile {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: enter 1.05s
+                cubic-bezier(.2,.8,.2,1) both;
+        }
+
+        .rise {
+            animation: rise .8s ease both;
+        }
+
+        .slide {
+            animation: slide .6s ease both;
+        }
+
+        .roll {
+            animation: roll .8s
+                cubic-bezier(.15,.8,.2,1) both;
+        }
+
+        .grow {
+            transform-box: fill-box;
+            transform-origin: left;
+            animation: grow .8s ease both;
+        }
+
+        .shine {
+            animation: sheen 5s
+                ease-in-out infinite both;
+        }
+
+        .pulse {
+            animation: pulse 2s
+                ease-in-out infinite;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .tile, .rise, .slide,
+            .roll, .grow, .pulse {
+                animation: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+            }
+
+            .shine {
+                display: none;
+            }
+        }
+    </style>
+    
+        <defs>
+            <clipPath id="card">
+                <rect x="2" y="2"
+                      width="288" height="292"
+                      rx="14"/>
+            </clipPath>
+
+            <clipPath id="title-slot">
+                <rect x="16" y="67"
+                      width="260" height="76"/>
+            </clipPath>
+
+            <linearGradient id="sheen"
+                            x1="0%" x2="100%">
+                <stop offset="0"
+                      stop-color="#ffffff"
+                      stop-opacity="0"/>
+
+                <stop offset=".5"
+                      stop-color="#ffffff"
+                      stop-opacity=".65"/>
+
+                <stop offset="1"
+                      stop-color="#ffffff"
+                      stop-opacity="0"/>
+            </linearGradient>
+        </defs>
+        <g class="tile" style="animation-delay:0.00s"><g clip-path="url(#card)"><rect x="2" y="2" width="288" height="292" rx="14" fill="#16181d"/><rect class="grow" style="animation-delay:0.25s" x="20" y="21" width="252" height="4" rx="2" fill="#2f55ff"/><circle class="pulse" cx="24" cy="49" r="3" fill="#2f55ff"/><text x="35" y="53" font-size="10" fill="#a1a1aa" font-family="Consolas,monospace" class="slide" letter-spacing="1" style="animation-delay:0.35s">PROJECT 01 / PLANNED</text><g clip-path="url(#title-slot)"><text x="20" y="91" font-size="22" fill="#f4f4f5" font-family="Georgia,serif" class="roll"  style="animation-delay:0.45s">API Reliability &amp;</text><text x="20" y="120" font-size="22" fill="#f4f4f5" font-family="Georgia,serif" class="roll" font-style="italic" style="animation-delay:0.55s">Observability Platform</text></g><text x="20" y="164" font-size="13.5" fill="#f4f4f5" font-family="Arial,sans-serif" class="rise" style="animation-delay:0.70s">Track API health, latency and errors.</text><text x="20" y="183" font-size="13.5" fill="#f4f4f5" font-family="Arial,sans-serif" class="rise" style="animation-delay:0.78s">Correlate metrics and logs to</text><text x="20" y="202" font-size="13.5" fill="#f4f4f5" font-family="Arial,sans-serif" class="rise" style="animation-delay:0.86s">investigate failures.</text><rect class="grow" style="animation-delay:1.00s" x="20" y="223" width="252" height="1" fill="#a1a1aa" opacity=".35"/><text x="20" y="249" font-size="11.5" fill="#a1a1aa" font-family="Consolas,monospace" class="rise" style="animation-delay:1.00s">FastAPI · PostgreSQL · Redis</text><text x="20" y="269" font-size="11.5" fill="#a1a1aa" font-family="Consolas,monospace" class="rise" style="animation-delay:1.10s">Prometheus · Grafana · Docker</text><rect class="shine" style="animation-delay:1.40s" x="0" y="-30" width="85" height="360" fill="url(#sheen)" transform="translate(-200 0)" opacity=".28"/></g></g>
 </svg>
