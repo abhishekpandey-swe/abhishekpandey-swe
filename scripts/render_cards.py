@@ -205,7 +205,7 @@ def hero():
     # Rounded dark banner.
     body += '<g clip-path="url(#hero-card)">'
     body += rect(0, 0, 880, 377, background, 14)
-    
+
 
     # Animated academic designation.
     body += txt(
@@ -358,32 +358,43 @@ def activity():
     days = snapshot["days"]
     first, last = date.fromisoformat(snapshot["start"]), date.fromisoformat(snapshot["end"])
    
-    # Dark Engineering heatmap palette.
-    background = "#16181d"
-    foreground = "#f4f4f5"
-    muted = "#a1a1aa"
-    accent = "#6380ff"
-    divider = "#30333b"
+   
+    # ==========================================
+    # SIGNATURE FUSION — CONTRIBUTION HEATMAP
+    # ==========================================
+
+    background = "#ffffff"
+    foreground = "#181720"
+    muted = "#59555e"
+    accent = "#3155fc"
+    divider = "#e2e2e2"
 
     colors = [
-        "#252831",
-        "#24345e",
-        "#3350a3",
-        "#466df0",
-        "#6380ff",
+        "#eeeeec",
+        "#c8c8c8",
+        "#858585",
+        "#181720",
+        "#3155fc",
     ]
 
     animation = """
     <style>
+
+        /* =================================
+           ENTRANCE ANIMATIONS
+           ================================= */
+
         @keyframes cellin {
             0% {
                 opacity: 0;
                 transform: scale(.2);
             }
+
             70% {
                 opacity: 1;
                 transform: scale(1.13);
             }
+
             100% {
                 opacity: 1;
                 transform: scale(1);
@@ -393,101 +404,246 @@ def activity():
         @keyframes rise {
             from {
                 opacity: 0;
-                transform: translateY(15px);
+                transform: translateY(12px);
             }
+
             to {
                 opacity: 1;
-                transform: none;
+                transform: translateY(0);
             }
         }
 
-        @keyframes sheen {
+
+        /* =================================
+           QUANTUM WAVE
+           ================================= */
+
+        @keyframes quantum-wave {
+            0%, 14%, 100% {
+                transform: scale(1);
+                fill-opacity: 1;
+            }
+
+            6% {
+                transform: scale(1.22);
+                fill-opacity: .65;
+            }
+        }
+
+
+        /* =================================
+           NEURAL PULSE
+           ================================= */
+
+        @keyframes neural-pulse {
+            0%, 100% {
+                opacity: 0;
+                transform: scale(.85);
+            }
+
+            8% {
+                opacity: .85;
+                transform: scale(1.05);
+            }
+
+            17% {
+                opacity: 0;
+                transform: scale(1.2);
+            }
+        }
+
+
+        /* =================================
+           SILVER SWEEP
+           ================================= */
+
+        @keyframes silver-sweep {
             0% {
-                transform: translateX(-220px)
+                transform:
+                    translateX(-240px)
                     skewX(-18deg);
             }
-            26%, 100% {
-                transform: translateX(1100px)
+
+            12.5%, 100% {
+                transform:
+                    translateX(1100px)
                     skewX(-18deg);
             }
         }
 
-        @keyframes pulse {
+
+        /* =================================
+           STATUS INDICATOR
+           ================================= */
+
+        @keyframes heartbeat {
             0%, 100% {
                 opacity: 1;
             }
+
             50% {
                 opacity: .35;
             }
         }
 
-        .cell {
+        @keyframes status-ring {
+            0% {
+                opacity: .65;
+                transform: scale(1);
+            }
+
+            65%, 100% {
+                opacity: 0;
+                transform: scale(2.6);
+            }
+        }
+
+
+        /* =================================
+           ANIMATION CLASSES
+           ================================= */
+
+        .cell-entry {
             transform-box: fill-box;
             transform-origin: center;
-            animation: cellin .48s
-                cubic-bezier(.2,.8,.2,1) both;
+
+            animation:
+                cellin .48s
+                cubic-bezier(.2,.8,.2,1)
+                both;
         }
 
-        .rise {
-            animation: rise .8s
-                cubic-bezier(.2,.7,.2,1) both;
-        }
+        .quantum {
+            transform-box: fill-box;
+            transform-origin: center;
 
-        .shine {
-            animation: sheen 6s
-                ease-in-out 1.9s infinite both;
-        }
-
-        .live {
-            animation: pulse 1.8s
+            animation:
+                quantum-wave 12s
                 ease-in-out infinite;
         }
 
+        .neural {
+            opacity: 0;
+
+            transform-box: fill-box;
+            transform-origin: center;
+
+            animation:
+                neural-pulse 12s
+                ease-in-out infinite;
+        }
+
+        .rise {
+            animation:
+                rise .8s
+                cubic-bezier(.2,.7,.2,1)
+                both;
+        }
+
+        .silver {
+            animation:
+                silver-sweep 12s
+                ease-in-out 8s
+                infinite both;
+        }
+
+        .live {
+            animation:
+                heartbeat 2s
+                ease-in-out infinite;
+        }
+
+        .live-ring {
+            transform-box: fill-box;
+            transform-origin: center;
+
+            animation:
+                status-ring 2s
+                ease-out infinite;
+        }
+
+
+        /* =================================
+           ACCESSIBILITY
+           ================================= */
+
         @media (prefers-reduced-motion: reduce) {
-            .cell, .rise, .live {
+
+            .cell-entry,
+            .quantum,
+            .rise,
+            .live {
                 animation: none !important;
                 opacity: 1 !important;
                 transform: none !important;
+                fill-opacity: 1 !important;
             }
 
-            .shine {
-                display: none;
+            .neural,
+            .silver,
+            .live-ring {
+                display: none !important;
             }
         }
+
     </style>
     """
 
     definitions = """
     <defs>
+
         <clipPath id="heatmap-grid">
-            <rect x="55" y="102"
-                  width="790" height="105"
-                  rx="5"/>
+            <rect
+                x="53"
+                y="100"
+                width="793"
+                height="113"
+                rx="5"
+            />
         </clipPath>
 
-        <linearGradient id="heatmap-sheen"
-                        x1="0%" x2="100%">
-            <stop offset="0"
-                  stop-color="#ffffff"
-                  stop-opacity="0"/>
+        <linearGradient
+            id="heatmap-silver"
+            x1="0%"
+            y1="0%"
+            x2="100%"
+            y2="0%">
 
-            <stop offset=".5"
-                  stop-color="#ffffff"
-                  stop-opacity=".16"/>
+            <stop
+                offset="0%"
+                stop-color="#b8c5e8"
+                stop-opacity="0"
+            />
 
-            <stop offset="1"
-                  stop-color="#ffffff"
-                  stop-opacity="0"/>
+            <stop
+                offset="50%"
+                stop-color="#b8c5e8"
+                stop-opacity=".22"
+            />
+
+            <stop
+                offset="100%"
+                stop-color="#b8c5e8"
+                stop-opacity="0"
+            />
+
         </linearGradient>
+
     </defs>
     """
 
-    # Align the contribution calendar to Sunday.
+    # Align calendar to Sunday.
     offset = (first.weekday() + 1) % 7
 
     grid = []
+    month_labels = []
+
     last_month = None
     last_label_column = -3
+
+    # ==========================================
+    # GENERATE CONTRIBUTION CELLS
+    # ==========================================
 
     for index, row in enumerate(days, offset):
 
@@ -495,24 +651,34 @@ def activity():
 
         day = date.fromisoformat(row["date"])
 
+        level = row["level"]
+
         x = 57 + column * 14.8
         y = 105 + weekday * 15
 
-        # Reveal the calendar from left to right.
-        delay = (
+        entrance_delay = (
             .35
             + column * .024
             + weekday * .027
         )
 
-        # Staggered month labels.
+        wave_delay = (
+            2.5
+            + column * .035
+            + weekday * .015
+        )
+
+        # --------------------------------------
+        # Animated month labels
+        # --------------------------------------
+
         month_key = (day.year, day.month)
 
         if month_key != last_month:
 
             if column - last_label_column >= 3:
 
-                grid.append(
+                month_labels.append(
                     txt(
                         x,
                         93,
@@ -530,39 +696,101 @@ def activity():
 
             last_month = month_key
 
-        # Animated contribution cell.
+        # --------------------------------------
+        # Elastic cell entrance
+        # --------------------------------------
+
         grid.append(
-            f'<rect class="cell" '
-            f'style="animation-delay:{delay:.3f}s" '
-            f'x="{x:.2f}" y="{y:.2f}" '
-            f'width="11.5" height="11.5" '
-            f'rx="2.3" fill="{colors[row["level"]]}">'
-            f'<title>{day:%d %b %Y}: '
-            f'{row["count"]} contributions</title>'
+            f'<g class="cell-entry" '
+            f'style="animation-delay:'
+            f'{entrance_delay:.3f}s">'
+        )
+
+        # --------------------------------------
+        # Quantum wave animation
+        # --------------------------------------
+
+        grid.append(
+            f'<rect class="quantum" '
+            f'style="animation-delay:'
+            f'{wave_delay:.3f}s" '
+            f'x="{x:.2f}" '
+            f'y="{y:.2f}" '
+            f'width="11.5" '
+            f'height="11.5" '
+            f'rx="2.3" '
+            f'fill="{colors[level]}">'
+            f'<title>'
+            f'{day:%d %b %Y}: '
+            f'{row["count"]} contributions'
+            f'</title>'
             f'</rect>'
         )
+
+        # --------------------------------------
+        # Neural pulses on selected active days
+        # --------------------------------------
+
+        if level >= 3 and index % 3 == 0:
+
+            pulse_delay = (
+                5.5
+                + (index % 9) * .075
+            )
+
+            grid.append(
+                f'<rect class="neural" '
+                f'style="animation-delay:'
+                f'{pulse_delay:.3f}s" '
+                f'x="{x - .6:.2f}" '
+                f'y="{y - .6:.2f}" '
+                f'width="12.7" '
+                f'height="12.7" '
+                f'rx="2.8" '
+                f'fill="none" '
+                f'stroke="{accent}" '
+                f'stroke-width="1.2" '
+                f'pointer-events="none"/>'
+            )
+
+        grid.append("</g>")
+
+    # ==========================================
+    # BUILD HEATMAP BODY
+    # ==========================================
 
     heatmap_body = animation + definitions
 
     # Editorial headline.
     heatmap_body += txt(
-        35, 56,
+        35,
+        56,
         "Every day, in blue.",
         37,
-        foreground,
+        accent,
         SERIF,
         'class="rise" font-style="italic"',
     )
 
-    # Pulsing blue decorative indicator.
+    # Expanding ring around black status dot.
     heatmap_body += (
-        f'<circle class="live" '
-        f'cx="626" cy="44" r="3.5" '
-        f'fill="{accent}"/>'
+        '<circle class="live-ring" '
+        'cx="626" cy="44" r="4" '
+        'fill="none" '
+        'stroke="#111111" '
+        'stroke-width=".8"/>'
+    )
+
+    # Black pulsing status indicator.
+    heatmap_body += (
+        '<circle class="live" '
+        'cx="626" cy="44" r="3.5" '
+        'fill="#111111"/>'
     )
 
     heatmap_body += txt(
-        640, 48,
+        640,
+        48,
         "GITHUB CONTRIBUTIONS",
         11,
         muted,
@@ -576,6 +804,7 @@ def activity():
         ("W", 160),
         ("F", 190),
     ]:
+
         heatmap_body += txt(
             35,
             y,
@@ -586,31 +815,44 @@ def activity():
             'class="rise"',
         )
 
+    # Month labels and animated cells.
+    heatmap_body += "".join(month_labels)
     heatmap_body += "".join(grid)
 
-    # Repeating shine, restricted to the calendar.
+    # ==========================================
+    # PERIODIC SILVER SWEEP
+    # ==========================================
+
     heatmap_body += (
         '<g clip-path="url(#heatmap-grid)">'
-        '<rect class="shine" '
+        '<rect class="silver" '
         'x="0" y="85" '
         'width="120" height="145" '
-        'fill="url(#heatmap-sheen)"/>'
+        'fill="url(#heatmap-silver)" '
+        'pointer-events="none"/>'
         '</g>'
     )
 
-    # Footer divider.
+    # ==========================================
+    # FOOTER AND CONTRIBUTION LEGEND
+    # ==========================================
+
     heatmap_body += rect(
-        35, 219, 810, 1, divider,
+        35,
+        219,
+        810,
+        1,
+        divider,
     )
 
-    # Delayed footer appearance.
     heatmap_body += (
         '<g class="rise" '
         'style="animation-delay:1s">'
     )
 
     heatmap_body += txt(
-        35, 242,
+        35,
+        242,
         f"{first:%d %b %Y} – {last:%d %b %Y}"
         f" · {len(days)} days",
         11,
@@ -619,7 +861,8 @@ def activity():
     )
 
     heatmap_body += txt(
-        690, 242,
+        690,
+        242,
         "Less",
         11,
         muted,
@@ -638,7 +881,8 @@ def activity():
         )
 
     heatmap_body += txt(
-        808, 242,
+        808,
+        242,
         "More",
         11,
         muted,
@@ -647,7 +891,10 @@ def activity():
 
     heatmap_body += "</g>"
 
-    # Export the self-contained SVG.
+    # ==========================================
+    # EXPORT SELF-CONTAINED SVG
+    # ==========================================
+
     save(
         "heatmap",
         880,
