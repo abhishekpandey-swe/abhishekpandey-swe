@@ -32,7 +32,7 @@ def save(name, w, h, title, body, background=IVORY):
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
            f'viewBox="0 0 {w} {h}" role="img" aria-labelledby="title">\n'
            f'<title id="title">{escape(title)}</title>\n'
-           f'{rect(0, 0, w, h - 3, background, 14 if name == "activity" else 8)}\n{body}\n</svg>\n')
+           f'{rect(0, 0, w, h - 3, background, 14 if name in ("activity", "heatmap") else 8)}\n{body}\n</svg>\n')
     (ROOT / "cards" / f"{name}.svg").write_text(svg, encoding="utf-8")
 
 
@@ -134,35 +134,306 @@ def activity():
     snapshot = json.loads((ROOT / "data/contributions.json").read_text(encoding="utf-8"))
     days = snapshot["days"]
     first, last = date.fromisoformat(snapshot["start"]), date.fromisoformat(snapshot["end"])
-    colors = ["#e8e3d9", "#c8d3ff", "#94a8ff", "#6280ff", BLUE]
+   
+    # Dark Engineering heatmap palette.
+    background = "#16181d"
+    foreground = "#f4f4f5"
+    muted = "#a1a1aa"
+    accent = "#6380ff"
+    divider = "#30333b"
+
+    colors = [
+        "#252831",
+        "#24345e",
+        "#3350a3",
+        "#466df0",
+        "#6380ff",
+    ]
+
+    animation = """
+    <style>
+        @keyframes cellin {
+            0% {
+                opacity: 0;
+                transform: scale(.2);
+            }
+            70% {
+                opacity: 1;
+                transform: scale(1.13);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @keyframes sheen {
+            0% {
+                transform: translateX(-220px)
+                    skewX(-18deg);
+            }
+            26%, 100% {
+                transform: translateX(1100px)
+                    skewX(-18deg);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: .35;
+            }
+        }
+
+        .cell {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: cellin .48s
+                cubic-bezier(.2,.8,.2,1) both;
+        }
+
+        .rise {
+            animation: rise .8s
+                cubic-bezier(.2,.7,.2,1) both;
+        }
+
+        .shine {
+            animation: sheen 6s
+                ease-in-out 1.9s infinite both;
+        }
+
+        .live {
+            animation: pulse 1.8s
+                ease-in-out infinite;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .cell, .rise, .live {
+                animation: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+            }
+
+            .shine {
+                display: none;
+            }
+        }
+    </style>
+    """
+
+    definitions = """
+    <defs>
+        <clipPath id="heatmap-grid">
+            <rect x="55" y="102"
+                  width="790" height="105"
+                  rx="5"/>
+        </clipPath>
+
+        <linearGradient id="heatmap-sheen"
+                        x1="0%" x2="100%">
+            <stop offset="0"
+                  stop-color="#ffffff"
+                  stop-opacity="0"/>
+
+            <stop offset=".5"
+                  stop-color="#ffffff"
+                  stop-opacity=".16"/>
+
+            <stop offset="1"
+                  stop-color="#ffffff"
+                  stop-opacity="0"/>
+        </linearGradient>
+    </defs>
+    """
+
+    # Align the contribution calendar to Sunday.
     offset = (first.weekday() + 1) % 7
+
     grid = []
     last_month = None
     last_label_column = -3
-    for index, row in enumerate(days, offset):
-        column, weekday = divmod(index, 7)
-        day = date.fromisoformat(row["date"])
-        x = 57 + column * 14.8
-        if day.month != last_month:
-            if column - last_label_column >= 3:
-                grid.append(txt(x, 105, day.strftime("%b"), 11, MUTED, MONO))
-                last_label_column = column
-            last_month = day.month
-        grid.append(rect(round(x, 2), 115 + weekday * 13, 11, 10, colors[row["level"]], 2))
 
-    body = (
-        txt(35, 56, "Every day, in blue.", 37, BLUE, SERIF, 'font-style="italic"')
-        + label(642, 49, "GITHUB CONTRIBUTIONS")
-        + txt(35, 137, "M", 11, MUTED, MONO)
-        + txt(35, 164, "W", 11, MUTED, MONO)
-        + txt(35, 190, "F", 11, MUTED, MONO)
-        + "".join(grid)
-        + txt(35, 234, f"{first:%d %b %Y} – {last:%d %b %Y} · public profile calendar", 13, MUTED)
-        + txt(694, 234, "Less", 12, MUTED)
-        + "".join(rect(725 + i * 15, 224, 11, 10, color, 2) for i, color in enumerate(colors))
-        + txt(803, 234, "More", 12, MUTED)
+    for index, row in enumerate(days, offset):
+
+        column, weekday = divmod(index, 7)
+
+        day = date.fromisoformat(row["date"])
+
+        x = 57 + column * 14.8
+        y = 105 + weekday * 15
+
+        # Reveal the calendar from left to right.
+        delay = (
+            .35
+            + column * .024
+            + weekday * .027
+        )
+
+        # Staggered month labels.
+        month_key = (day.year, day.month)
+
+        if month_key != last_month:
+
+            if column - last_label_column >= 3:
+
+                grid.append(
+                    txt(
+                        x,
+                        93,
+                        day.strftime("%b"),
+                        11,
+                        muted,
+                        MONO,
+                        f'class="rise" '
+                        f'style="animation-delay:'
+                        f'{column * .012:.3f}s"',
+                    )
+                )
+
+                last_label_column = column
+
+            last_month = month_key
+
+        # Animated contribution cell.
+        grid.append(
+            f'<rect class="cell" '
+            f'style="animation-delay:{delay:.3f}s" '
+            f'x="{x:.2f}" y="{y:.2f}" '
+            f'width="11.5" height="11.5" '
+            f'rx="2.3" fill="{colors[row["level"]]}">'
+            f'<title>{day:%d %b %Y}: '
+            f'{row["count"]} contributions</title>'
+            f'</rect>'
+        )
+
+    heatmap_body = animation + definitions
+
+    # Editorial headline.
+    heatmap_body += txt(
+        35, 56,
+        "Every day, in blue.",
+        37,
+        foreground,
+        SERIF,
+        'class="rise" font-style="italic"',
     )
-    save("heatmap", 880, 255, f"GitHub contribution heatmap for {first} through {last}", body)
+
+    # Pulsing blue decorative indicator.
+    heatmap_body += (
+        f'<circle class="live" '
+        f'cx="626" cy="44" r="3.5" '
+        f'fill="{accent}"/>'
+    )
+
+    heatmap_body += txt(
+        640, 48,
+        "GITHUB CONTRIBUTIONS",
+        11,
+        muted,
+        MONO,
+        'class="rise" letter-spacing="1"',
+    )
+
+    # Weekday labels.
+    for weekday, y in [
+        ("M", 130),
+        ("W", 160),
+        ("F", 190),
+    ]:
+        heatmap_body += txt(
+            35,
+            y,
+            weekday,
+            11,
+            muted,
+            MONO,
+            'class="rise"',
+        )
+
+    heatmap_body += "".join(grid)
+
+    # Repeating shine, restricted to the calendar.
+    heatmap_body += (
+        '<g clip-path="url(#heatmap-grid)">'
+        '<rect class="shine" '
+        'x="0" y="85" '
+        'width="120" height="145" '
+        'fill="url(#heatmap-sheen)"/>'
+        '</g>'
+    )
+
+    # Footer divider.
+    heatmap_body += rect(
+        35, 219, 810, 1, divider,
+    )
+
+    # Delayed footer appearance.
+    heatmap_body += (
+        '<g class="rise" '
+        'style="animation-delay:1s">'
+    )
+
+    heatmap_body += txt(
+        35, 242,
+        f"{first:%d %b %Y} – {last:%d %b %Y}"
+        f" · {len(days)} days",
+        11,
+        muted,
+        MONO,
+    )
+
+    heatmap_body += txt(
+        690, 242,
+        "Less",
+        11,
+        muted,
+        SANS,
+    )
+
+    for index, color in enumerate(colors):
+
+        heatmap_body += rect(
+            722 + index * 16,
+            231,
+            12,
+            12,
+            color,
+            2,
+        )
+
+    heatmap_body += txt(
+        808, 242,
+        "More",
+        11,
+        muted,
+        SANS,
+    )
+
+    heatmap_body += "</g>"
+
+    # Export the self-contained SVG.
+    save(
+        "heatmap",
+        880,
+        265,
+        f"GitHub contribution heatmap "
+        f"for {first} through {last}",
+        heatmap_body,
+        background=background,
+    )
 
    
     total, current, longest = stats(days)
