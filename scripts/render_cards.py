@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-IVORY, INK, MUTED = "#faf6ea", "#181720", "#59555e"
+IVORY, INK, MUTED = "#ffffff", "#181720", "#59555e"
 BLUE, RED, AMBER = "#3155fc", "#c63428", "#ffc81a"
 SANS, SERIF, MONO = "Arial,sans-serif", "Georgia,serif", "Consolas,monospace"
 
@@ -36,24 +36,83 @@ def save(name, w, h, title, body, background=IVORY):
     (ROOT / "cards" / f"{name}.svg").write_text(svg, encoding="utf-8")
 
 
+
+
 def hero():
-    portrait = (ROOT / "assets/portrait.txt").read_text(encoding="utf-8").splitlines()
-    italic = 'font-style="italic"'
-    artwork = lines(486, 46, portrait, 8, size=8.3, color=BLUE, font=MONO,
-                    extra='xml:space="preserve"')
-    body = (
-        rect(450, 24, 394, 322, "#ebeefe", 5)
-        + '<style>.scan{animation:scan 8s ease-in-out infinite;opacity:.3}'
-          '@keyframes scan{0%,100%{transform:translateY(0)}50%{transform:translateY(278px)}}'
-          '@media(prefers-reduced-motion:reduce){.scan{animation:none;opacity:0}}</style>'
-        + artwork + f'<g class="scan">{rect(460, 40, 373, 1, BLUE)}</g>'
-        + label(36, 57, "COMPUTER SCIENCE UNDERGRADUATE / 2027", BLUE)
-        + txt(34, 143, "Abhishek", 85, font=SERIF)
-        + txt(36, 232, "Pandey", 94, BLUE, SERIF, italic)
-        + lines(39, 274, ["I’m building backend systems and", "exploring how they behave at scale."], 24, size=19)
-        + label(39, 343, "GITHUB.COM/ABHISHEKPANDEY-SWE")
+    """Render the editorial hero card with a high-resolution ASCII portrait."""
+
+    portrait = (
+        (ROOT / "assets/portrait.txt")
+        .read_text(encoding="utf-8")
+        .splitlines()
     )
-    save("hero", 880, 380, "Abhishek Pandey, computer science undergraduate, class of 2027. ASCII portrait.", body)
+
+    italic = 'font-style="italic"'
+
+    artwork = lines(
+        465,
+        37,
+        portrait,
+        3.2,
+        size=3.5,
+        color=INK,
+        font=MONO,
+        extra='xml:space="preserve" font-weight="bold"',
+    )
+
+    body = (
+        rect(450, 24, 394, 322, IVORY, 5)
+
+        + artwork
+
+
+        + label(
+            36, 57,
+            "COMPUTER SCIENCE UNDERGRADUATE / 2027",
+            BLUE,
+        )
+
+        + txt(
+            34, 143,
+            "Abhishek",
+            85,
+            font=SERIF,
+        )
+
+        + txt(
+            36, 232,
+            "Pandey",
+            94,
+            BLUE,
+            SERIF,
+            italic,
+        )
+
+        + lines(
+            39, 274,
+            [
+                "I’m building backend systems and",
+                "exploring how they behave at scale.",
+            ],
+            24,
+            size=19,
+        )
+
+        + label(
+            39, 343,
+            "PORTFOLIO-ABHISHEKSWE.VERCEL.APP",
+            BLUE,
+        )
+    )
+
+    save(
+        "hero",
+        880,
+        380,
+        "Abhishek Pandey, computer science undergraduate, "
+        "class of 2027. ASCII portrait.",
+        body,
+    )
 
 
 def stats(days):
