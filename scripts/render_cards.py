@@ -32,7 +32,7 @@ def save(name, w, h, title, body, background=IVORY):
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
            f'viewBox="0 0 {w} {h}" role="img" aria-labelledby="title">\n'
            f'<title id="title">{escape(title)}</title>\n'
-           f'{rect(0, 0, w, h - 3, background, 8)}\n{body}\n</svg>\n')
+           f'{rect(0, 0, w, h - 3, background, 14 if name == "activity" else 8)}\n{body}\n</svg>\n')
     (ROOT / "cards" / f"{name}.svg").write_text(svg, encoding="utf-8")
 
 
@@ -164,28 +164,238 @@ def activity():
     )
     save("heatmap", 880, 255, f"GitHub contribution heatmap for {first} through {last}", body)
 
+   
     total, current, longest = stats(days)
+
+    # Activity card color palette.
+    background = "#f3f3f1"
+    black = "#111111"
+    accent = "#2f55ff"
+    muted = "#6e6e73"
+    silver = "#c9c9c4"
+    divider = "#dcdcd7"
+
+    # Calculate monthly contribution statistics.
     monthly = Counter()
+
     for row in days:
         monthly[row["date"][:7]] += row["count"]
-    body = label(35, 36, "GITHUB ACTIVITY / ROLLING 365 DAYS", BLUE)
-    body += txt(35, 80, "A year of code.", 40, font=SERIF)
-    for x, value, name in [(35, f"{total:,}", "Contributions"),
-                           (337, f"{current} days", "Current streak"),
-                           (610, f"{longest} days", "Longest streak")]:
-        body += txt(x, 139, value, 36, BLUE, SERIF) + txt(x, 162, name, 14, MUTED)
-    body += rect(35, 284, 810, 1, "#d8d2c5")
-    slot = 810 / len(monthly)
-    largest = max(1, *monthly.values())
+
+    largest = max(monthly.values(), default=0)
+    peak_month = max(monthly, key=monthly.get, default=None)
+
+    active_days = sum(row["count"] > 0 for row in days)
+    busiest_day = max(
+        (row["count"] for row in days),
+        default=0,
+    )
+
+    # SVG animation engine.
+    animation = """
+    <style>
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @keyframes fade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes grow {
+            from { transform: scaleY(0); }
+            to { transform: scaleY(1); }
+        }
+
+        @keyframes pop {
+            0% {
+                opacity: 0;
+                transform: scale(.3);
+            }
+            70% {
+                opacity: 1;
+                transform: scale(1.15);
+            }
+            100% {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        .rise {
+            animation: rise .8s
+                cubic-bezier(.2,.7,.2,1) both;
+        }
+
+        .fade {
+            animation: fade .9s ease-out both;
+        }
+
+        .grow {
+            transform-box: fill-box;
+            transform-origin: bottom;
+            animation: grow .8s
+                cubic-bezier(.2,.7,.2,1) both;
+        }
+
+        .pop {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: pop .4s ease-out both;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .rise, .fade, .grow, .pop {
+                animation: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+            }
+        }
+    </style>
+    """
+
+    body = animation
+
+    # Dashboard heading.
+    body += txt(
+        40, 58,
+        "THE LAST 365 DAYS ON GITHUB",
+        12, muted, MONO,
+        'class="fade" letter-spacing="1"',
+    )
+
+    body += (
+        f'<text x="38" y="114" '
+        f'font-family="{SERIF}" '
+        f'font-size="49" fill="{black}" '
+        f'class="rise">'
+        f'{total:,} '
+        f'<tspan font-style="italic">'
+        f'contributions</tspan></text>'
+    )
+
+    # Animated monthly contribution bars.
+    slot = 570 / max(1, len(monthly))
+    bar_width = slot - 10
+
     for i, (month, count) in enumerate(monthly.items()):
-        x = round(35 + i * slot, 2)
-        height = max(1, round(82 * count / largest))
-        body += rect(x + 7, 283 - height, 32, height, BLUE, 2)
-        body += txt(x + 23, 276 - height, f"{count:,}", 11, MUTED, MONO, 'text-anchor="middle"')
-        body += txt(x + 23, 302, date.fromisoformat(month + "-01").strftime("%b"), 11, MUTED, MONO,
-                    'text-anchor="middle"')
-    body += txt(35, 328, "Monthly contributions · edge months may be partial", 13, MUTED)
-    save("activity", 880, 349, f"{total:,} contributions, current streak {current} days, longest streak {longest} days", body)
+        x = 40 + i * slot
+        height = 140 * count / max(1, largest)
+        delay = 0.25 + i * 0.07
+
+        if month == peak_month and largest > 0:
+            color = accent
+
+        elif month == last.strftime("%Y-%m"):
+            color = silver
+
+        else:
+            color = black
+
+        month_date = date.fromisoformat(month + "-01")
+        month_name = month_date.strftime("%b")
+
+        body += (
+            f'<rect class="grow" '
+            f'style="animation-delay:{delay:.2f}s" '
+            f'x="{x:.2f}" '
+            f'y="{292 - height:.2f}" '
+            f'width="{bar_width:.2f}" '
+            f'height="{height:.2f}" '
+            f'rx="4" fill="{color}">'
+            f'<title>{month_date:%b %Y}: '
+            f'{count:,} contributions</title>'
+            f'</rect>'
+        )
+
+        body += txt(
+            x + bar_width / 2,
+            314,
+            month_name,
+            11, muted, MONO,
+            f'class="fade" text-anchor="middle" '
+            f'style="animation-delay:{delay:.2f}s"',
+        )
+
+        # Highlight the most productive month.
+        if month == peak_month and largest > 0:
+            body += txt(
+                x + bar_width / 2,
+                282 - height,
+                f"{count:,}",
+                11, accent, MONO,
+                'class="pop" text-anchor="middle" '
+                'style="animation-delay:1.6s"',
+            )
+
+    # Right-side contribution metrics.
+    metrics = [
+        (
+            104,
+            f"{current} days",
+            f"current streak · longest {longest}",
+        ),
+        (
+            196,
+            f"{active_days} / {len(days)}",
+            "active contribution days",
+        ),
+        (
+            288,
+            f"{busiest_day:,}",
+            "on the busiest day",
+        ),
+    ]
+
+    for i, (y, value, description) in enumerate(metrics):
+        delay = 0.45 + i * 0.15
+
+        body += (
+            f'<g class="rise" '
+            f'style="animation-delay:{delay:.2f}s">'
+        )
+
+        body += txt(
+            650, y,
+            value,
+            36, black, SERIF,
+        )
+
+        body += txt(
+            650, y + 24,
+            description,
+            12, muted, SANS,
+        )
+
+        body += "</g>"
+
+    # Subtle horizontal dividers.
+    body += rect(650, 148, 190, 1, divider)
+    body += rect(650, 240, 190, 1, divider)
+
+    body += txt(
+        40, 332,
+        "Rolling window · edge months may be partial",
+        10, muted, SANS,
+    )
+
+    save(
+        "activity",
+        880,
+        352,
+        f"{total:,} contributions, "
+        f"current streak {current} days, "
+        f"longest streak {longest} days",
+        body,
+        background=background,
+    )
 
 
 def pillars():
