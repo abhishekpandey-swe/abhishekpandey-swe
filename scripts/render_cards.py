@@ -398,16 +398,356 @@ def activity():
     )
 
 
+
 def pillars():
-    for name, theme, foreground, heading, copy in [
-        ("Build", BLUE, "#ffffff", "Backend.", ["Python, APIs and databases.", "Design for reliability."]),
-        ("Solve", RED, "#ffffff", "Algorithms.", ["Data structures and problem", "solving on LeetCode."]),
-        ("Learn", AMBER, INK, "Systems.", ["Distributed systems and", "machine learning."]),
-    ]:
-        body = (label(23, 37, name.upper(), foreground)
-                + txt(22, 101, heading, 37, foreground, SERIF, 'font-style="italic"')
-                + lines(24, 139, copy, 22, size=17, color=foreground))
-        save(name.lower(), 292, 188, f"{name}. {heading} {' '.join(copy)}", body, theme)
+    """Render animated engineering pillar SVG cards."""
+
+    animation = """
+    <style>
+        @keyframes tilein {
+            0% {
+                opacity: 0;
+                transform: translateY(90px)
+                    scale(.6) rotate(-9deg);
+            }
+            55% {
+                opacity: 1;
+                transform: translateY(-10px)
+                    scale(1.05) rotate(2deg);
+            }
+            75% {
+                transform: translateY(3px)
+                    scale(.98) rotate(-.8deg);
+            }
+            90% {
+                transform: translateY(-1px)
+                    scale(1.01) rotate(.2deg);
+            }
+            100% {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @keyframes slidein {
+            from {
+                opacity: 0;
+                transform: translateX(-26px);
+            }
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @keyframes roll {
+            from {
+                opacity: 0;
+                transform: translateY(60px);
+            }
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @keyframes arrowin {
+            0% {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            60% {
+                opacity: 1;
+                transform: translateX(6px);
+            }
+            100% {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @keyframes nudge {
+            0%, 100% {
+                transform: none;
+            }
+            50% {
+                transform: translateX(4px);
+            }
+        }
+
+        @keyframes sheen {
+            0% {
+                transform: translateX(-260px)
+                    skewX(-20deg);
+            }
+            22%, 100% {
+                transform: translateX(420px)
+                    skewX(-20deg);
+            }
+        }
+
+        @keyframes ring {
+            from {
+                opacity: .7;
+                transform: scale(.2);
+            }
+            to {
+                opacity: 0;
+                transform: scale(2.4);
+            }
+        }
+
+        .tile {
+            transform-box: fill-box;
+            transform-origin: 50% 60%;
+            animation: tilein 1.1s
+                cubic-bezier(.2,.8,.2,1) both;
+        }
+
+        .slide {
+            transform-box: fill-box;
+            animation: slidein .6s
+                cubic-bezier(.2,.7,.2,1) both;
+        }
+
+        .rise {
+            transform-box: fill-box;
+            animation: rise .8s
+                cubic-bezier(.2,.7,.2,1) both;
+        }
+
+        .roll {
+            transform-box: fill-box;
+            animation: roll .8s
+                cubic-bezier(.15,.8,.2,1) both;
+        }
+
+        .arrow-in {
+            transform-box: fill-box;
+            animation: arrowin .7s
+                cubic-bezier(.2,.7,.2,1) both;
+        }
+
+        .arrow {
+            animation: nudge 1.8s
+                ease-in-out infinite;
+        }
+
+        .shine {
+            animation: sheen 5s
+                ease-in-out infinite;
+        }
+
+        .ring {
+            opacity: 0;
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: ring 1s ease-out both;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .tile, .slide, .rise, .roll,
+            .arrow-in, .arrow {
+                animation: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+            }
+
+            .shine, .ring {
+                display: none;
+            }
+        }
+    </style>
+    """
+
+    entries = [
+        (
+            "Build",
+            "#2f55ff",
+            "#ffffff",
+            "Backend.",
+            [
+                "Python, APIs and databases.",
+                "Design for reliability.",
+            ],
+        ),
+        (
+            "Solve",
+            "#ef3b2d",
+            "#ffffff",
+            "Algorithms.",
+            [
+                "Data structures and problem",
+                "solving on LeetCode.",
+            ],
+        ),
+        (
+            "Learn",
+            "#ffc81a",
+            "#111111",
+            "Systems.",
+            [
+                "Distributed systems and",
+                "machine learning.",
+            ],
+        ),
+    ]
+
+    for index, entry in enumerate(entries):
+
+        name, theme, foreground, heading, copy = entry
+
+        # Stagger every card by 250 milliseconds.
+        delay = 3.10 + index * 0.25
+
+        body = animation
+
+        # Rounded clipping and the diagonal shine gradient.
+        body += """
+        <defs>
+            <clipPath id="card">
+                <rect x="4" y="0"
+                      width="284" height="210" rx="14"/>
+            </clipPath>
+
+            <clipPath id="heading-slot">
+                <rect x="4" y="62"
+                      width="284" height="62"/>
+            </clipPath>
+
+            <linearGradient id="sheen"
+                            x1="0" x2="1">
+                <stop offset="0"
+                      stop-color="#ffffff"
+                      stop-opacity="0"/>
+
+                <stop offset=".5"
+                      stop-color="#ffffff"
+                      stop-opacity=".35"/>
+
+                <stop offset="1"
+                      stop-color="#ffffff"
+                      stop-opacity="0"/>
+            </linearGradient>
+        </defs>
+        """
+
+        # Animated card entrance.
+        body += (
+            f'<g class="tile" '
+            f'style="animation-delay:{delay:.2f}s">'
+        )
+
+        body += '<g clip-path="url(#card)">'
+
+        body += rect(4, 0, 284, 210, theme)
+
+        # Expanding circular ripple.
+        body += (
+            f'<circle class="ring" '
+            f'style="animation-delay:{delay + .50:.2f}s" '
+            f'cx="248" cy="170" r="60" '
+            f'fill="none" stroke="{foreground}" '
+            f'stroke-opacity=".5" stroke-width="2"/>'
+        )
+
+        # Repeating diagonal shining effect.
+        body += (
+            f'<rect class="shine" '
+            f'style="animation-delay:{delay + 1.40:.2f}s" '
+            f'x="0" y="-20" width="90" height="250" '
+            f'fill="url(#sheen)" '
+            f'transform="translate(-260 0)"/>'
+        )
+
+        body += "</g>"
+
+        # Sliding section label.
+        body += txt(
+            26, 38,
+            name.upper(),
+            12,
+            foreground,
+            MONO,
+            f'class="slide" letter-spacing="1.2" '
+            f'style="animation-delay:{delay + .35:.2f}s"',
+        )
+
+        # Animated decorative arrow.
+        body += (
+            f'<g class="arrow-in" '
+            f'style="animation-delay:{delay + .50:.2f}s">'
+        )
+
+        body += txt(
+            252, 38,
+            "→",
+            14,
+            foreground,
+            MONO,
+            f'class="arrow" '
+            f'style="animation-delay:{delay + 1.30:.2f}s"',
+        )
+
+        body += "</g>"
+
+        # Rolling headline entrance.
+        body += '<g clip-path="url(#heading-slot)">'
+
+        body += txt(
+            24, 112,
+            heading,
+            37,
+            foreground,
+            SERIF,
+            f'class="roll" font-style="italic" '
+            f'style="animation-delay:{delay + .45:.2f}s"',
+        )
+
+        body += "</g>"
+
+        # Staggered description text.
+        for line_index, content in enumerate(copy):
+
+            text_delay = (
+                delay + .75 + line_index * .10
+            )
+
+            body += txt(
+                26,
+                150 + line_index * 20,
+                content,
+                14,
+                foreground,
+                SANS,
+                f'class="rise" '
+                f'style="animation-delay:{text_delay:.2f}s"',
+            )
+
+        body += "</g>"
+
+        # Transparent canvas permits the entire card
+        # to animate, including its background.
+        save(
+            name.lower(),
+            292,
+            222,
+            f"{name}. {heading} {' '.join(copy)}",
+            body,
+            background="none",
+        )
+
 
 
 def projects():
