@@ -11,7 +11,6 @@
 
 <p align="center">
   <a href="https://portfolio-abhishekswe.vercel.app/">Portfolio</a> ·
-  <a href="https://github.com/abhishekpandey-swe">GitHub</a> ·
   <a href="https://www.linkedin.com/in/abhishek-pandey-8989373b5/">LinkedIn</a> ·
   <a href="https://leetcode.com/u/abhiit_06/">LeetCode</a> ·
   <a href="mailto:abhishekcs.it06@gmail.com">Email</a>
