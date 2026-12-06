@@ -42,3 +42,12 @@
   <img src="./cards/project-01.svg" width="32.8%" alt="Planned project. API Reliability &amp; Observability Platform. Track API health, latency and errors and correlate metrics and logs." /><img src="./cards/project-02.svg" width="32.8%" alt="Planned project. Event-Driven Data Intelligence Platform. Process Kafka events and serve real-time aggregates through an API." /><img src="./cards/project-03.svg" width="32.8%" alt="Planned project. Distributed Job Execution &amp; Workflow Engine. Schedule background jobs across workers with retries and failure recovery." />
 </div>
 
+---
+
+<p align="center">
+  <sub>
+    © 2026 Abhishek Pandey. All rights reserved in original personal branding and artwork.
+    <br>
+    Third-party components remain subject to their respective licenses.
+  </sub>
+</p>
