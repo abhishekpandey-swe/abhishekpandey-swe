@@ -19,14 +19,14 @@
 
 
 <!-- CONTRIBUTION ANALYTICS -->
-
 <div align="center">
   <a href="https://github.com/abhishekpandey-swe#contributions">
-    <img src="./cards/heatmap.svg" width="100%" alt="Every day, in blue. View my daily contribution calendar on GitHub." />
+    <img src="https://raw.githubusercontent.com/abhishekpandey-swe/abhishekpandey-swe/generated-assets/cards/heatmap.svg" width="100%" alt="Every day, in blue. GitHub contribution calendar." />
   </a>
   <br>
-  <a href="./data/contributions.json">
-    <img src="./cards/activity.svg" width="100%" alt="A year of code. Monthly contributions, current streak and longest streak. Open the underlying calendar data." />
+
+  <a href="https://github.com/abhishekpandey-swe/blob/generated-assets/data/contributions.json">
+    <img src="https://raw.githubusercontent.com/abhishekpandey-swe/abhishekpandey-swe/generated-assets/cards/activity.svg" width="100%" alt="GitHub contribution analytics, current streak and longest streak." />
   </a>
   <br>
 
