@@ -1,14 +1,9 @@
 {
   "login": "abhishekpandey-swe",
   "source": "https://github.com/abhishekpandey-swe",
-  "start": "2026-01-01",
-  "end": "2026-12-31",
+  "start": "2026-01-02",
+  "end": "2027-01-01",
   "days": [
-    {
-      "date": "2026-01-01",
-      "count": 0,
-      "level": 0
-    },
     {
       "date": "2026-01-02",
       "count": 0,
@@ -1828,6 +1823,11 @@
       "date": "2026-12-31",
       "count": 9,
       "level": 2
+    },
+    {
+      "date": "2027-01-01",
+      "count": 0,
+      "level": 0
     }
   ]
 }
